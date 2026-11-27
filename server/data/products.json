@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Wireless Earbuds",
+    "price": 499,
+    "category": "Audio",
+    "description": "Bluetooth earbuds with a compact charging case and clear sound.",
+    "image": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800&q=80"
+  },
+  {
+    "id": 2,
+    "name": "Phone Case",
+    "price": 149,
+    "category": "Accessories",
+    "description": "Shock-absorbing protective case with a slim, durable design.",
+    "image": "https://images.unsplash.com/photo-1601593346740-925612772716?w=800&q=80"
+  },
+  {
+    "id": 3,
+    "name": "USB-C Cable",
+    "price": 99,
+    "category": "Accessories",
+    "description": "Fast-charging 1 m USB-C cable with reinforced connectors.",
+    "image": "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800&q=80"
+  },
+  {
+    "id": 4,
+    "name": "Desk Lamp",
+    "price": 349,
+    "category": "Home",
+    "description": "Adjustable LED desk lamp with touch controls and warm lighting.",
+    "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80"
+  },
+  {
+    "id": 5,
+    "name": "Bluetooth Speaker",
+    "price": 749,
+    "category": "Audio",
+    "description": "Portable speaker with deep bass and up to 12 hours of playback.",
+    "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=800&q=80"
+  },
+  {
+    "id": 6,
+    "name": "Notebook Set",
+    "price": 129,
+    "category": "Accessories",
+    "description": "Set of three lined notebooks for notes, planning, and study.",
+    "image": "https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=800&q=80"
+  }
+]
