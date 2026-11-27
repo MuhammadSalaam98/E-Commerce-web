@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Shop</title>
+<style>
+:root{--blue:#2563eb;--bg:#f7f7f7;--card:#fff;--text:#111827;--muted:#6b7280;--border:#e5e7eb}
+body.dark{--bg:#111827;--card:#1f2937;--text:#f9fafb;--muted:#9ca3af;--border:#374151}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--bg);color:var(--text);padding:20px;transition:.2s}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px}
+button{padding:10px 14px;border:none;border-radius:8px;background:var(--blue);color:#fff;cursor:pointer}
+.secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,select{padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+.price{font-weight:bold;margin:8px 0}
+.muted{color:var(--muted);font-size:13px}
+.cart{position:fixed;right:20px;bottom:20px;background:var(--card);padding:16px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.18);width:min(320px,calc(100vw - 40px));z-index:20}
+.cart ul{list-style:none;max-height:180px;overflow:auto;margin:10px 0}
+.cart li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:20px;z-index:30}
+.modal.open{display:grid}
+.modal-content{background:var(--card);color:var(--text);padding:22px;border-radius:14px;max-width:420px;width:100%}
+.modal-content img{width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.field input{width:100%}
+</style>
+</head>
+<body>
+<header>
+<h1>Mini Shop</h1>
+<div style="display:flex;gap:10px">
+<button class="secondary" onclick="toggleTheme()" id="themeBtn">Dark mode</button>
+<button onclick="toggleCart()">Cart (<span id="count">0</span>)</button>
+</div>
+</header>
+
+<div class="controls">
+<input id="search" placeholder="Search products" oninput="renderProducts()">
+<select id="category" onchange="renderProducts()">
+<option value="all">All categories</option>
+<option>Audio</option><option>Accessories</option><option>Home</option>
+</select>
+<select id="sort" onchange="renderProducts()">
+<option value="default">Sort: Featured</option>
+<option value="low">Price: Low to high</option>
+<option value="high">Price: High to low</option>
+</select>
+</div>
+
+<div class="grid" id="products"></div>
+
+<div class="cart" id="cart" style="display:none">
+<h3>Your cart</h3>
+<ul id="cartItems"></ul>
+<p><strong>Total:</strong> R<span id="total">0.00</span></p>
+<button style="width:100%;margin-top:10px" onclick="openCheckout()">Checkout</button>
+</div>
+
+<div class="modal" id="productModal" onclick="if(event.target===this)closeModal('productModal')">
+<div class="modal-content" id="productDetails"></div>
+</div>
+
+<div class="modal" id="checkoutModal" onclick="if(event.target===this)closeModal('checkoutModal')">
+<div class="modal-content">
+<h3>Checkout</h3>
+<p class="muted" style="margin:8px 0 14px">This is a demo checkout—no payment is processed.</p>
+<form id="checkoutForm">
+<div class="field"><label>Full name</label><input required placeholder="Your name"></div>
+<div class="field"><label>Email</label><input type="email" required placeholder="you@example.com"></div>
+<div class="field"><label>Delivery address</label><input required placeholder="Street, city, postal code"></div>
+<button style="width:100%">Place demo order</button>
+</form>
+</div>
+</div>
+
+<script>
+const products=[
+ {id:1,name:'Wireless Earbuds',price:499,category:'Audio',desc:'Bluetooth earbuds with charging case.',img:'https://via.placeholder.com/400x300?text=Earbuds'},
+ {id:2,name='Phone Case',price:149,category:'Accessories',desc:'Shock-absorbing protective phone case.',img:'https://via.placeholder.com/400x300?text=Case'},
+ {id:3,name:'USB-C Cable',price:99,category:'Accessories',desc:'Fast-charging 1m USB-C cable.',img:'https://via.placeholder.com/400x300?text=Cable'},
+ {id:4,name:'Desk Lamp',price:349,category:'Home',desc:'Adjustable LED desk lamp with touch controls.',img:'https://via.placeholder.com/400x300?text=Lamp'},
+ {id:5,name:'Bluetooth Speaker',price:749,category:'Audio',desc:'Portable speaker with 12-hour battery life.',img:'https://via.placeholder.com/400x300?text=Speaker'},
+ {id:6,name='Notebook Set',price:129,category:'Accessories',desc:'Pack of three lined notebooks.',img:'https://via.placeholder.com/400x300?text=Notebooks'}
+];
+let cart=JSON.parse(localStorage.getItem('cart')||'[]');
+function saveCart(){localStorage.setItem('cart',JSON.stringify(cart))}
+function money(n){return 'R'+n.toFixed(2)}
+
+function renderProducts(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const cat=document.getElementById('category').value;
+ const sort=document.getElementById('sort').value;
+ let visible=products.filter(p=>(cat==='all'||p.category===cat)&&(p.name+p.desc).toLowerCase().includes(q));
+ if(sort==='low')visible.sort((a,b)=>a.price-b.price);
+ if(sort==='high')visible.sort((a,b)=>b.price-a.price);
+ document.getElementById('products').innerHTML=visible.map(p=>`
+ <div class="card">
+ <img src="${p.img}" alt="${p.name}" onclick="viewProduct(${p.id})">
+ <h3>${p.name}</h3>
+ <p class="muted">${p.category}</p>
+ <p class="price">${money(p.price)}</p>
+ <button onclick="addToCart(${p.id})">Add to cart</button>
+ </div>`).join('')||'<p class="muted">No products match your search.</p>';
+}
+
+function viewProduct(id){
+ const p=products.find(x=>x.id===id);
+ document.getElementById('productDetails').innerHTML=`
+ <img src="${p.img}" alt="${p.name}">
+ <h3>${p.name}</h3>
+ <p class="muted">${p.category}</p>
+ <p style="margin:10px 0">${p.desc}</p>
+ <p class="price">${money(p.price)}</p>
+ <button onclick="addToCart(${p.id});closeModal('productModal')">Add to cart</button>`;
+ document.getElementById('productModal').classList.add('open');
+}
+
+function addToCart(id){
+ const item=cart.find(i=>i.id===id);
+ item?item.qty++:cart.push({id,qty:1});
+ saveCart();renderCart();
+}
+function changeQty(id,d){
+ const item=cart.find(i=>i.id===id);if(!item)return;
+ item.qty+=d;
+ if(item.qty<1)cart=cart.filter(i=>i.id!==id);
+ saveCart();renderCart();
+}
+function renderCart(){
+ document.getElementById('count').textContent=cart.reduce((s,i)=>s+i.qty,0);
+ document.getElementById('cartItems').innerHTML=cart.map(i=>{
+  const p=products.find(x=>x.id===i.id);
+  return `<li><span>${p.name} x${i.qty}</span><span>${money(p.price*i.qty)}
+  <button class="secondary" onclick="changeQty(${i.id},-1)">-</button>
+  <button class="secondary" onclick="changeQty(${i.id},1)">+</button></span></li>`;
+ }).join('')||'<li class="muted">Your cart is empty.</li>';
+ document.getElementById('total').textContent=cart.reduce((s,i)=>{
+  const p=products.find(x=>x.id===i.id);return s+p.price*i.qty;
+ },0).toFixed(2);
+}
+function toggleCart(){
+ const c=document.getElementById('cart');
+ c.style.display=c.style.display==='none'?'block':'none';
+}
+function openCheckout(){
+ if(!cart.length)return alert('Your cart is empty.');
+ closeModal('productModal');document.getElementById('checkoutModal').classList.add('open');
+}
+document.getElementById('checkoutForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ cart=[];saveCart();renderCart();closeModal('checkoutModal');
+ alert('Thank you! Your demo order has been placed.');
+});
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function toggleTheme(){
+ document.body.classList.toggle('dark');
+ const dark=document.body.classList.contains('dark');
+ localStorage.setItem('shopTheme',dark?'dark':'light');
+ document.getElementById('themeBtn').textContent=dark?'Light mode':'Dark mode';
+}
+if(localStorage.getItem('shopTheme')==='dark'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent='Light mode'}
+renderProducts();renderCart();
+</script>
+</body>
+</html>
