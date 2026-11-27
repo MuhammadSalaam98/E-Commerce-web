@@ -86,4 +86,9 @@ app.get('/api/orders/:id', (req, res) => {
 });
 
 const PORT = process.env.PORT || 4002;
-app.listen(PORT, () => console.log(`API running on port ${PORT}`));
+
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`API running on port ${PORT}`));
+}
+
+export default app;

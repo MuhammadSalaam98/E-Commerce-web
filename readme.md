@@ -54,14 +54,13 @@ https://your-api.onrender.com
 
 ### 2. Deploy the frontend
 
-In Vercel, import the repository and set:
+Import this repository into Vercel. The root `vercel.json` configures `client` and `server` as separate Vercel services:
 
-- Root Directory: `client`
-- Build Command: `npm run build`
-- Output Directory: `dist`
-- Environment variable: `VITE_API_URL=https://your-api.onrender.com`
+- `/api/*` routes to the Express service
+- All other paths route to the Vite service
+- Both services deploy under one Vercel project and domain
 
-Then deploy. Update the API URL if you change the backend deployment.
+No `VITE_API_URL` is required for deployed same-origin API requests.
 
 ## Portfolio write-up
 
